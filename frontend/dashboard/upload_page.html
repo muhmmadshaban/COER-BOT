@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 20px;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1976d2;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Admin Dashboard - File Upload</h2>
+        <form id="upload-form">
+            <div class="form-group">
+                <label for="file">Select File (PDF, TXT, DOCX):</label>
+                <input type="file" id="file" name="file" accept=".pdf,.txt,.docx" required>
+            </div>
+            <div class="form-group">
+                <label for="category">Category:</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="student">Student Documents</option>
+                    <option value="teacher">Teacher Documents</option>
+                    <option value="common">Common Documents</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="admin-token">Admin Token:</label>
+                <input type="password" id="admin-token" name="token" required>
+            </div>
+            <button type="submit">Upload File</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            const fileInput = document.getElementById('file');
+            const category = document.getElementById('category').value;
+            const token = document.getElementById('admin-token').value;
+            
+            if (fileInput.files.length === 0) {
+                alert('Please select a file');
+                return;
+            }
+            
+            formData.append('file', fileInput.files[0]);
+            formData.append('category', category);
+            formData.append('token', token);
+            
+            fetch('/admin/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('File uploaded successfully!');
+                document.getElementById('upload-form').reset();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Upload failed. Please check your token and file.');
+            });
+        });
+    </script>
+</body>
+</html>
